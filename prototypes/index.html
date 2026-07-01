@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Unique Que 154 — Prototype Comparison</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{font-family:'DM Sans',system-ui,sans-serif;background:#0a0a0f;color:#fff;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2rem}
+  .title{font-family:'Cormorant Garamond',serif;font-size:clamp(2rem,5vw,4rem);text-align:center;margin-bottom:.5rem}
+  .gold{color:#c5a55a}
+  .sub{text-align:center;opacity:.6;margin-bottom:3rem;font-size:1.1rem}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:2rem;width:100%;max-width:1200px}
+  .card{background:linear-gradient(135deg,rgba(255,255,255,.04),rgba(197,165,90,.06));border:1px solid rgba(197,165,90,.2);border-radius:16px;padding:2rem;text-align:center;transition:.4s;cursor:pointer;text-decoration:none;color:#fff;display:flex;flex-direction:column;align-items:center}
+  .card:hover{border-color:#c5a55a;transform:translateY(-6px);box-shadow:0 20px 60px rgba(197,165,90,.15)}
+  .card-icon{width:80px;height:80px;border-radius:50%;display:flex;align-items:center;justify-content:center;margin-bottom:1.5rem;font-size:2rem;font-weight:700;color:#c5a55a;background:rgba(197,165,90,.1);border:1px solid rgba(197,165,90,.3)}
+  .card h2{font-family:'Cormorant Garamond',serif;font-size:1.5rem;margin-bottom:.75rem;color:#c5a55a}
+  .card p{font-size:.9rem;opacity:.7;margin-bottom:1.5rem;flex:1}
+  .card .tag{display:inline-block;padding:.25rem .75rem;border-radius:100px;font-size:.75rem;background:rgba(197,165,90,.15);margin-bottom:.25rem}
+  .specs{font-size:.8rem;opacity:.5;margin-top:.5rem}
+  .badge{position:absolute;top:-.5rem;right:-.5rem;background:#c5a55a;color:#0a0a0f;padding:.25rem .75rem;border-radius:100px;font-size:.7rem;font-weight:600}
+  .card-wrap{position:relative}
+  @media(max-width:600px){.grid{grid-template-columns:1fr}}
+  .footer-link{position:fixed;bottom:1.5rem;left:50%;transform:translateX(-50%);color:rgba(255,255,255,.3);font-size:.8rem;text-decoration:none}
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600;700&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+</head>
+<body>
+<h1 class="title">Unique <span class="gold">Que 154</span></h1>
+<p class="sub">Choose your 3D hero experience — 4 approaches, 1 project</p>
+
+<div class="grid">
+  <a href="approach-a-threejs.html" class="card-wrap"><div class="card">
+    <div class="card-icon">A</div>
+    <h2>Three.js Full Scene</h2>
+    <p>Full 3D environment with 6 glass towers, particle systems, starfield, orbiting camera, mouse parallax, and animated crown beacons.</p>
+    <div class="tag">WebGL</div>
+    <div class="specs">~200KB lib · ES Module · 60fps</div>
+  </div></a>
+
+  <a href="approach-b-css3d.html" class="card-wrap"><div class="card">
+    <div class="card-icon">B</div>
+    <h2>CSS 3D + Scroll</h2>
+    <p>Pure CSS 3D transforms with scroll-driven parallax layers. No JS animation libs — CSS perspective, preserve-3d, and IntersectionObserver.</p>
+    <div class="tag">Zero Deps</div>
+    <div class="specs">0KB JS · Hardware accelerated · ~1MB/s load</div>
+  </div></a>
+
+  <a href="approach-c-gsap.html" class="card-wrap"><div class="card">
+    <div class="card-icon">C</div>
+    <h2>GSAP ScrollTrigger</h2>
+    <p>Pinned hero with scrub-driven narrative: floor-by-floor tower build, amenity reveal, location draw. Scroll-driven storytelling.</p>
+    <div class="tag">GSAP + ScrollTrigger</div>
+    <div class="specs">~50KB gz CDN · Buttery smooth</div>
+  </div></a>
+
+  <a href="approach-d-hybrid.html" class="card-wrap"><div class="card">
+    <div class="card-icon">D ★</div>
+    <h2>Hybrid — Three.js + GSAP</h2>
+    <p>Three.js hero tower (lazy-loaded post-paint) + GSAP for all content sections below. Best of both worlds: 3D cred + lightweight content.</p>
+    <div class="tag">Recommended</div>
+    <div class="specs">Balanced · Fast paint · Rich content</div>
+  </div></a>
+</div>
+
+<a class="footer-link" href="https://www.infinijagtapcitycharholi.com">back to projects</a>
+</body>
+</html>

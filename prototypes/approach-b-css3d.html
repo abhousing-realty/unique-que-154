@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Approach B — CSS 3D + Scroll Parallax</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'DM Sans',system-ui,sans-serif;background:#0a0a0f;color:#fff;overflow-x:hidden}
+
+/* ── Perspective Container ── */
+.scene-wrap{perspective:1200px;perspective-origin:50% 50%;height:100vh;overflow:hidden;position:relative;background:#0a0a0f}
+.scene{transform-style:preserve-3d;height:100vh;width:100%;position:relative;transition:transform .1s cubic-bezier(.25,.46,.45,.94)}
+
+/* ── Parallax Layers ── */
+.layer{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;will-change:transform;backface-visibility:hidden}
+.layer-bg{transform:translateZ(-400px) scale(1.35);z-index:1}
+.layer-3{transform:translateZ(-200px) scale(1.18);z-index:3}
+.layer-2{transform:translateZ(0px);z-index:5}
+.layer-1{transform:translateZ(100px);z-index:7}
+.layer-0{transform:translateZ(200px) scale(.85);z-index:9}
+
+/* ── Background Grid ── */
+.grid-bg{position:absolute;inset:0;background-image:linear-gradient(rgba(197,165,90,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(197,165,90,.03) 1px,transparent 1px);background-size:60px 60px;background-position:center center}
+
+/* ── Stars ── */
+.stars{position:absolute;inset:0;overflow:hidden}
+.star{position:absolute;width:2px;height:2px;background:#fff;border-radius:50%;opacity:0.6}
+.star:nth-child(1){top:15%;left:10%;width:3px;height:3px}
+.star:nth-child(2){top:25%;left:85%;opacity:0.3}
+.star:nth-child(3){top:55%;left:20%}
+.star:nth-child(4){top:10%;left:45%;width:3px;height:3px}
+.star:nth-child(5){top:70%;left:75%}
+.star:nth-child(6){top:40%;left:5%}
+.star:nth-child(7){top:80%;left:30%}
+.star:nth-child(8){top:20%;left:60%}
+.star:nth-child(9){top:90%;left:90%}
+.star:nth-child(10){top:5%;left:95%;width:1px;height:1px}
+.star:nth-child(11){top:60%;left:50%}
+.star:nth-child(12){top:35%;left:35%}
+.star:nth-child(13){top:75%;left:15%}
+.star:nth-child(14){top:45%;left:80%}
+.star:nth-child(15){top:88%;left:55%}
+.star:nth-child(16){top:12%;left:25%}
+.star:nth-child(17){top:65%;left:70%}
+.star:nth-child(18){top:30%;left:92%}
+.star:nth-child(19){top:50%;left:10%}
+.star:nth-child(20){top:95%;left:40%}
+
+/* ── Hero Content ── */
+.hero-content{text-align:center;padding:2rem;max-width:800px;width:100%}
+.hero-tag{display:inline-flex;align-items:center;gap:.5rem;padding:.5rem 1.5rem;background:rgba(197,165,90,.15);border:1px solid rgba(197,165,90,.3);border-radius:100px;font-size:.85rem;letter-spacing:.1em;text-transform:uppercase;margin-bottom:1.5rem}
+.hero-tag::before{content:'';width:8px;height:8px;background:#c5a55a;border-radius:50%}
+h1{font-family:'Cormorant Garamond',serif;font-size:clamp(2.5rem,7vw,5.5rem);font-weight:600;line-height:1.05;margin-bottom:1rem}
+.gold{color:#c5a55a}
+.hero-sub{font-size:clamp(1rem,2vw,1.4rem);opacity:.8;margin-bottom:2rem}
+.stats{display:flex;gap:3rem;margin:2rem 0;flex-wrap:wrap;justify-content:center}
+.stat{text-align:center}
+.stat-num{font-family:'Cormorant Garamond',serif;font-size:clamp(1.8rem,3.5vw,3rem);font-weight:700;color:#c5a55a;line-height:1}
+.stat-label{font-size:.8rem;text-transform:uppercase;letter-spacing:.15em;opacity:.6}
+.cta-group{display:flex;gap:1rem;flex-wrap:wrap;justify-content:center;margin-top:1rem}
+.btn{padding:1rem 2.5rem;border-radius:100px;font-weight:600;font-size:.95rem;letter-spacing:.05em;cursor:pointer;transition:.3s;text-decoration:none;display:inline-block}
+.btn-primary{background:#c5a55a;color:#0a0a0f;border:none}
+.btn-primary:hover{background:#e8c97a;transform:translateY(-2px)}
+.btn-outline{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.3)}
+.btn-outline:hover{border-color:#c5a55a;color:#c5a55a}
+.rera-badge{margin-top:1.5rem;padding:.75rem 1.5rem;background:rgba(197,165,90,.1);border:1px solid rgba(197,165,90,.3);border-radius:100px;font-size:.8rem;display:inline-flex;align-items:center;gap:.5rem}
+
+/* ── CSS 3D Towers ── */
+.tower-scene{position:absolute;inset:0;display:flex;align-items:flex-end;justify-content:center;transform-style:preserve-3d;z-index:2;perspective:1000px}
+.tower-group{transform-style:preserve-3d;position:relative;width:300px;height:500px}
+.tower{position:absolute;bottom:0;left:50%;transform-style:preserve-3d;transition:transform .05s}
+.tower-1{transform:translateX(-60px) translateZ(0)}
+.tower-2{transform:translateX(60px) translateZ(-30px) scale(.95)}
+.tower-3{transform:translateX(-100px) translateZ(20px) scale(.9)}
+.floor-section{position:absolute;bottom:0;left:50%;transform-style:preserve-3d}
+.floor{width:40px;height:12px;position:absolute;transform:translateX(-50%);border-radius:2px}
+.floor-glass{background:linear-gradient(135deg,rgba(197,165,90,.08),rgba(26,42,58,.6));border:1px solid rgba(197,165,90,.15)}
+.floor-frame{background:rgba(42,42,58,.8);border:1px solid rgba(197,165,90,.08)}
+.balcony{position:absolute;width:44px;height:4px;background:rgba(26,26,46,.9);border-radius:1px;left:50%;transform:translateX(-50%)}
+.crown{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);width:24px;height:10px;background:linear-gradient(180deg,#c5a55a,#8a753a);border-radius:2px 2px 0 0;box-shadow:0 0 20px rgba(197,165,90,.3)}
+.beacon{position:absolute;bottom:calc(100% + 12px);left:50%;transform:translateX(-50%);width:6px;height:6px;background:#fff;border-radius:50%;opacity:.5;box-shadow:0 0 15px #c5a55a}
+
+/* ── Info Panel ── */
+.info-panel{position:fixed;bottom:1.5rem;left:50%;transform:translateX(-50%);background:rgba(10,10,15,.9);border:1px solid rgba(197,165,90,.2);border-radius:12px;padding:1rem 2rem;z-index:100;text-align:center;font-size:.8rem;backdrop-filter:blur(10px)}
+.info-panel span{opacity:.6}
+.mouse-hint{display:inline-block;animation:moveHint 2s infinite}
+@keyframes moveHint{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+
+/* ── Empty Scroll Sections ── */
+.scroll-sections{position:relative;z-index:50}
+.section-placeholder{height:200vh;background:linear-gradient(180deg,#0a0a0f 0%,#111 50%,#0a0a0f 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1rem;padding:2rem;text-align:center;border-top:1px solid rgba(197,165,90,.1)}
+.section-placeholder h2{font-family:'Cormorant Garamond',serif;font-size:2rem;color:#c5a55a}
+.section-placeholder p{opacity:.5;max-width:400px}
+.progress-bar{position:fixed;top:0;left:0;width:0;height:2px;background:linear-gradient(90deg,#c5a55a,#e8c97a);z-index:200;transition:width .1s}
+
+@media(max-width:768px){
+  .tower-1{transform:translateX(-30px) translateZ(0) scale(.7)}
+  .tower-2{transform:translateX(30px) translateZ(-15px) scale(.65)}
+  .tower-3{transform:translateX(-50px) translateZ(10px) scale(.6)}
+  .stats{gap:1.5rem}
+  .info-panel{padding:.75rem 1rem;font-size:.7rem}
+}
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600;700&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+</head>
+<body>
+<div class="progress-bar" id="progressBar"></div>
+
+<div class="scene-wrap" id="sceneWrap">
+  <div class="scene" id="scene">
+
+    <div class="layer layer-bg">
+      <div class="grid-bg"></div>
+    </div>
+
+    <div class="layer layer-3">
+      <div class="stars">
+        <div class="star"></div><div class="star"></div><div class="star"></div><div class="star"></div>
+        <div class="star"></div><div class="star"></div><div class="star"></div><div class="star"></div>
+        <div class="star"></div><div class="star"></div><div class="star"></div><div class="star"></div>
+        <div class="star"></div><div class="star"></div><div class="star"></div><div class="star"></div>
+        <div class="star"></div><div class="star"></div><div class="star"></div><div class="star"></div>
+      </div>
+    </div>
+
+    <div class="layer layer-2">
+      <div class="tower-scene">
+        <div class="tower-group" id="towerGroup">
+          <div class="tower tower-1" id="tower1"></div>
+          <div class="tower tower-2" id="tower2"></div>
+          <div class="tower tower-3" id="tower3"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="layer layer-1">
+      <div class="hero-content">
+        <div class="hero-tag"><span></span>Unique Que 154 — Punawale, Pune</div>
+        <h1>Where Life <span class="gold">Elevates</span></h1>
+        <p class="hero-sub">2, 2.5 & 3 BHK Premium Homes — 6 Towers · 24 Floors · 6 Acres · 50+ Amenities</p>
+        <div class="stats">
+          <div class="stat"><div class="stat-num">6</div><div class="stat-label">Towers</div></div>
+          <div class="stat"><div class="stat-num">24</div><div class="stat-label">Floors</div></div>
+          <div class="stat"><div class="stat-num">6</div><div class="stat-label">Acres</div></div>
+          <div class="stat"><div class="stat-num">50+</div><div class="stat-label">Amenities</div></div>
+        </div>
+        <div class="cta-group">
+          <button class="btn btn-primary" onclick="window.scrollTo({top:window.innerHeight,behavior:'smooth'})">Explore Project</button>
+          <a href="tel:+918888095947" class="btn btn-outline">Call: 8888 09 5947</a>
+        </div>
+        <div class="rera-badge">MahaRERA: <strong>PR1261012600298</strong></div>
+      </div>
+    </div>
+
+    <div class="layer layer-0">
+      <div class="stars">
+        <div class="star" style="top:45%;left:10%;width:1px;height:1px"></div>
+        <div class="star" style="top:55%;left:90%"></div>
+        <div class="star" style="top:30%;left:50%"></div>
+        <div class="star" style="top:70%;left:30%"></div>
+        <div class="star" style="top:10%;left:70%"></div>
+        <div class="star" style="top:85%;left:80%"></div>
+        <div class="star" style="top:20%;left:40%"></div>
+        <div class="star" style="top:65%;left:15%"></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div class="scroll-sections">
+  <div class="section-placeholder">
+    <h2>Explore Our Amenities</h2>
+    <p>Scroll more to discover 50+ premium lifestyle features</p>
+  </div>
+</div>
+
+<div class="info-panel">
+  <span class="mouse-hint">↕</span> <span>Scroll to experience CSS 3D parallax depth &amp; tower rotation</span>
+</div>
+
+<script>
+// ── Build CSS 3D Towers ──
+const towers = [document.getElementById('tower1'), document.getElementById('tower2'), document.getElementById('tower3')];
+const floors = 24;
+const floorHeight = 12;
+
+towers.forEach((tower, tIdx) => {
+  for (let f = 0; f < floors; f++) {
+    const y = f * floorHeight;
+    const isTop = f === floors - 1;
+    const w = tIdx === 2 ? 32 : 40;
+    const glass = document.createElement('div');
+    glass.className = 'floor floor-glass';
+    glass.style.cssText = `width:${isTop ? w * 0.85 : w}px;bottom:${y}px;opacity:${isTop ? '.7' : '.9'};`;
+    tower.appendChild(glass);
+
+    if (f % 2 === 0) {
+      const balc = document.createElement('div');
+      balc.className = 'balcony';
+      balc.style.cssText = `bottom:${y + floorHeight - 2}px;width:${w + 4}px;`;
+      tower.appendChild(balc);
+    }
+  }
+
+  const crown = document.createElement('div');
+  crown.className = 'crown';
+  crown.style.bottom = floors * floorHeight + 'px';
+  tower.appendChild(crown);
+
+  const beacon = document.createElement('div');
+  beacon.className = 'beacon';
+  beacon.style.bottom = floors * floorHeight + 14 + 'px';
+  beacon.style.animation = `pulse ${1.5 + tIdx * 0.5}s infinite`;
+  tower.appendChild(beacon);
+});
+
+// ── Style tag for beacon animations ──
+const style = document.createElement('style');
+style.textContent = `
+  @keyframes pulse{0%,100%{opacity:.5;transform:translateX(-50%) scale(1)}50%{opacity:1;transform:translateX(-50%) scale(1.5)}}
+`;
+document.head.appendChild(style);
+
+// ── Scroll-driven 3D Parallax ──
+const scene = document.getElementById('scene');
+const progressBar = document.getElementById('progressBar');
+const sceneWrap = document.getElementById('sceneWrap');
+const towerGroup = document.getElementById('towerGroup');
+
+let scrollY = 0, targetRotateY = 0, targetTranslateY = 0;
+let mouseX = 0, mouseY = 0;
+
+document.addEventListener('scroll', () => {
+  const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+  const progress = window.scrollY / maxScroll;
+  progressBar.style.width = `${progress * 100}%`;
+
+  targetRotateY = progress * 15;
+  targetTranslateY = progress * 150;
+}, { passive: true });
+
+document.addEventListener('mousemove', (e) => {
+  if (window.scrollY > window.innerHeight) return;
+  mouseX = (e.clientX / window.innerWidth - 0.5) * 2;
+  mouseY = (e.clientY / window.innerHeight - 0.5) * 2;
+}, { passive: true });
+
+function lerp(a, b, t) { return a + (b - a) * t; }
+
+function animateParallax() {
+  scrollY = lerp(scrollY, targetRotateY, 0.08);
+  const transY = lerp(transY || 0, targetTranslateY, 0.06);
+
+  scene.style.transform = `
+    translateY(${-transY}px)
+    rotateX(${Math.sin(Date.now() * 0.0001) * 0.5 + mouseY * 0.8}deg)
+    rotateY(${Math.sin(Date.now() * 0.0002) * 0.5 + mouseX * 1.2 + scrollY}deg)
+    translateZ(0)
+  `;
+
+  if (towerGroup) {
+    towerGroup.style.transform = `rotateY(${scrollY * 0.5}deg)`;
+  }
+
+  requestAnimationFrame(animateParallax);
+}
+animateParallax();
+</script>
+</body>
+</html>

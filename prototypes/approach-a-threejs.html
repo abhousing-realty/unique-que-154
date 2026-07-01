@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Approach A — Three.js Full 3D Scene</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{font-family:'DM Sans',system-ui,sans-serif;background:#0a0a0f;color:#fff;overflow-x:hidden}
+  #canvas-container{position:fixed;inset:0;z-index:1}
+  #hero-content{position:relative;z-index:10;height:100vh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:2rem}
+  .hero-tag{display:inline-flex;align-items:center;gap:.5rem;padding:.5rem 1.5rem;background:rgba(197,165,90,.15);border:1px solid rgba(197,165,90,.3);border-radius:100px;font-size:.85rem;letter-spacing:.1em;text-transform:uppercase;margin-bottom:1.5rem}
+  .hero-tag::before{content:'';width:8px;height:8px;background:#c5a55a;border-radius:50%;animation:pulse 2s infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+  h1{font-family:'Cormorant Garamond',serif;font-size:clamp(2.5rem,6vw,5rem);font-weight:600;line-height:1.1;margin-bottom:1rem}
+  .gold{color:#c5a55a}
+  .hero-sub{font-size:clamp(1rem,2vw,1.4rem);opacity:.8;max-width:600px;margin-bottom:2rem}
+  .stats{display:flex;gap:3rem;margin:2rem 0;flex-wrap:wrap;justify-content:center}
+  .stat{text-align:center}
+  .stat-num{font-family:'Cormorant Garamond',serif;font-size:clamp(2rem,4vw,3.5rem);font-weight:700;color:#c5a55a;line-height:1}
+  .stat-label{font-size:.8rem;text-transform:uppercase;letter-spacing:.15em;opacity:.6}
+  .cta-group{display:flex;gap:1rem;flex-wrap:wrap;justify-content:center}
+  .btn{padding:1rem 2.5rem;border-radius:100px;font-weight:600;font-size:.95rem;letter-spacing:.05em;cursor:pointer;transition:.3s}
+  .btn-primary{background:#c5a55a;color:#0a0a0f;border:none}
+  .btn-primary:hover{background:#e8c97a;transform:translateY(-2px);box-shadow:0 10px 30px rgba(197,165,90,.4)}
+  .btn-outline{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.3)}
+  .btn-outline:hover{border-color:#c5a55a;color:#c5a55a}
+  .rera-badge{margin-top:2rem;padding:.75rem 1.5rem;background:rgba(197,165,90,.1);border:1px solid rgba(197,165,90,.3);border-radius:100px;font-size:.8rem;display:inline-flex;align-items:center;gap:.5rem}
+  .loading{position:fixed;inset:0;background:#0a0a0f;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1rem}
+  .loading-bar{width:200px;height:3px;background:rgba(255,255,255,.1);border-radius:3px;overflow:hidden}
+  .loading-bar::after{content:'';display:block;width:100%;height:100%;background:linear-gradient(90deg,#c5a55a,#e8c97a);animation:load 2s infinite}
+  @keyframes load{0%{transform:translateX(-100%)}100%{transform:translateX(100%)}}
+  .info-panel{position:fixed;bottom:2rem;left:50%;transform:translateX(-50%);background:rgba(10,10,15,.9);border:1px solid rgba(197,165,90,.3);border-radius:12px;padding:1.5rem 2rem;z-index:20;max-width:90vw;text-align:center}
+  .info-panel h3{font-family:'Cormorant Garamond',serif;color:#c5a55a;margin-bottom:.5rem}
+  .controls-hint{display:flex;gap:2rem;font-size:.75rem;opacity:.7;margin-top:1rem;flex-wrap:wrap;justify-content:center}
+  .control{display:flex;align-items:center;gap:.35rem}
+  .control kbd{background:rgba(255,255,255,.1);padding:.15rem .4rem;border-radius:4px;font-family:monospace}
+  @media(max-width:768px){.stats{gap:1.5rem}.info-panel{padding:1rem 1.5rem}.controls-hint{gap:1rem}}
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600;700&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+</head>
+<body>
+<div class="loading" id="loading">
+  <div class="loading-bar"></div>
+  <span>Initializing 3D Scene...</span>
+</div>
+
+<div id="canvas-container"></div>
+
+<div id="hero-content">
+  <div class="hero-tag"><span></span>Unique Que 154 — Punawale, Pune</div>
+  <h1>Where Life <span class="gold">Elevates</span></h1>
+  <p class="hero-sub">2, 2.5 & 3 BHK Premium Homes — 6 Towers · 24 Floors · 6 Acres · 50+ Amenities</p>
+  <div class="stats">
+    <div class="stat"><div class="stat-num">6</div><div class="stat-label">Towers</div></div>
+    <div class="stat"><div class="stat-num">24</div><div class="stat-label">Floors</div></div>
+    <div class="stat"><div class="stat-num">6</div><div class="stat-label">Acres</div></div>
+    <div class="stat"><div class="stat-num">50+</div><div class="stat-label">Amenities</div></div>
+  </div>
+  <div class="cta-group">
+    <button class="btn btn-primary" onclick="document.querySelector('.info-panel').scrollIntoView({behavior:'smooth'})">Explore Project</button>
+    <a href="tel:+918888095947" class="btn btn-outline">Call: 8888 09 5947</a>
+  </div>
+  <div class="rera-badge">MahaRERA: <strong>PR1261012600298</strong></div>
+</div>
+
+<div class="info-panel">
+  <h3>Interactive 3D Tower</h3>
+  <p>Scroll, drag, or use controls to explore the Que 154 towers and grounds.</p>
+  <div class="controls-hint">
+    <div class="control"><kbd>← →</kbd> Rotate Camera</div>
+    <div class="control"><kbd>↑ ↓</kbd> Zoom</div>
+    <div class="control"><kbd>Drag</kbd> Orbit</div>
+    <div class="control"><kbd>Scroll</kbd> Dolly</div>
+  </div>
+</div>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://unpkg.com/three@0.165.0/build/three.module.js",
+    "three/addons/": "https://unpkg.com/three@0.165.0/examples/jsm/"
+  }
+}
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+
+const container = document.getElementById('canvas-container');
+const loading = document.getElementById('loading');
+
+let scene, camera, renderer, controls, towerGroup, ambientLight, directionalLight;
+let mouseX = 0, mouseY = 0, targetX = 0, targetY = 0;
+const clock = new THREE.Clock();
+
+function init() {
+  scene = new THREE.Scene();
+  scene.fog = new THREE.FogExp2(0x0a0a0f, 0.0025);
+
+  camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.1, 2000);
+  camera.position.set(0, 80, 180);
+
+  renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.2;
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  container.appendChild(renderer.domElement);
+
+  controls = new OrbitControls(camera, renderer.domElement);
+  controls.enableDamping = true;
+  controls.dampingFactor = 0.05;
+  controls.enablePan = false;
+  controls.minDistance = 60;
+  controls.maxDistance = 300;
+  controls.minPolarAngle = 0.15;
+  controls.maxPolarAngle = Math.PI / 2 - 0.05;
+  controls.autoRotate = true;
+  controls.autoRotateSpeed = 0.3;
+
+  ambientLight = new THREE.AmbientLight(0xffffff, 0.6);
+  scene.add(ambientLight);
+
+  directionalLight = new THREE.DirectionalLight(0xfff5e6, 1.5);
+  directionalLight.position.set(100, 200, 100);
+  directionalLight.castShadow = true;
+  directionalLight.shadow.mapSize.width = 2048;
+  directionalLight.shadow.mapSize.height = 2048;
+  directionalLight.shadow.camera.near = 10;
+  directionalLight.shadow.camera.far = 500;
+  directionalLight.shadow.camera.left = -200;
+  directionalLight.shadow.camera.right = 200;
+  directionalLight.shadow.camera.top = 200;
+  directionalLight.shadow.camera.bottom = -200;
+  scene.add(directionalLight);
+
+  const fillLight = new THREE.DirectionalLight(0xffd9b3, 0.5);
+  fillLight.position.set(-100, 100, -100);
+  scene.add(fillLight);
+
+  createGround();
+  createTowers();
+  createEnvironment();
+  createParticles();
+
+  window.addEventListener('resize', onResize);
+  document.addEventListener('mousemove', onMouseMove);
+  window.addEventListener('wheel', onWheel, { passive: true });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowLeft') targetX -= 0.15;
+    if (e.key === 'ArrowRight') targetX += 0.15;
+    if (e.key === 'ArrowUp') targetY += 0.1;
+    if (e.key === 'ArrowDown') targetY -= 0.1;
+  });
+
+  loading.style.opacity = '0';
+  setTimeout(() => loading.remove(), 500);
+
+  animate();
+}
+
+function createGround() {
+  const groundGeo = new THREE.PlaneGeometry(800, 800, 50, 50);
+  const positions = groundGeo.attributes.position;
+  for (let i = 0; i < positions.count; i++) {
+    const x = positions.getX(i);
+    const z = positions.getY(i);
+    const dist = Math.sqrt(x * x + z * z);
+    positions.setZ(i, Math.sin(dist * 0.05) * 2 * (1 - dist / 400));
+  }
+  groundGeo.computeVertexNormals();
+
+  const groundMat = new THREE.MeshStandardMaterial({
+    color: 0x1a1a2e,
+    roughness: 0.85,
+    metalness: 0.1,
+    vertexColors: false
+  });
+
+  const ground = new THREE.Mesh(groundGeo, groundMat);
+  ground.rotation.x = -Math.PI / 2;
+  ground.receiveShadow = true;
+  scene.add(ground);
+
+  const pathGeo = new THREE.RingGeometry(120, 125, 64);
+  const pathMat = new THREE.MeshBasicMaterial({ color: 0xc5a55a, transparent: true, opacity: 0.15, side: THREE.DoubleSide });
+  const path = new THREE.Mesh(pathGeo, pathMat);
+  path.rotation.x = -Math.PI / 2;
+  path.position.y = 0.1;
+  scene.add(path);
+
+  for (let i = 0; i < 30; i++) {
+    const treeGeo = new THREE.ConeGeometry(2 + Math.random() * 1.5, 6 + Math.random() * 4, 6);
+    const treeMat = new THREE.MeshStandardMaterial({ color: new THREE.Color().setHSL(0.3, 0.4, 0.15 + Math.random() * 0.1), roughness: 0.9 });
+    const tree = new THREE.Mesh(treeGeo, treeMat);
+    const angle = Math.random() * Math.PI * 2;
+    const radius = 130 + Math.random() * 200;
+    tree.position.set(Math.cos(angle) * radius, 0, Math.sin(angle) * radius);
+    tree.rotation.y = Math.random() * Math.PI;
+    tree.castShadow = true;
+    tree.receiveShadow = true;
+    scene.add(tree);
+  }
+}
+
+function createTowers() {
+  towerGroup = new THREE.Group();
+  scene.add(towerGroup);
+
+  const towerPositions = [
+    [-80, -50], [80, -50], [-80, 50], [80, 50],
+    [0, -110], [0, 110]
+  ];
+
+  towerPositions.forEach((pos, i) => {
+    const tower = createTower(i);
+    tower.position.set(pos[0], 0, pos[1]);
+    towerGroup.add(tower);
+  });
+
+  const podiumGeo = new THREE.BoxGeometry(200, 4, 200);
+  const podiumMat = new THREE.MeshStandardMaterial({ color: 0x1a1a2e, roughness: 0.7, metalness: 0.2 });
+  const podium = new THREE.Mesh(podiumGeo, podiumMat);
+  podium.position.y = 2;
+  podium.receiveShadow = true;
+  towerGroup.add(podium);
+
+  const poolGeo = new THREE.CylinderGeometry(25, 25, 1.5, 32);
+  const poolMat = new THREE.MeshPhysicalMaterial({ color: 0x0066cc, metalness: 0, roughness: 0, transmission: 0.8, thickness: 1.5, ior: 1.33 });
+  const pool = new THREE.Mesh(poolGeo, poolMat);
+  pool.position.set(0, 2.8, 50);
+  pool.castShadow = true;
+  towerGroup.add(pool);
+}
+
+function createTower(index) {
+  const group = new THREE.Group();
+  const floors = 24;
+  const floorHeight = 3.5;
+  const baseSize = 18;
+
+  const glassMat = new THREE.MeshPhysicalMaterial({
+    color: 0x1a2a3a,
+    metalness: 0.2,
+    roughness: 0.05,
+    transmission: 0.7,
+    thickness: 0.5,
+    ior: 1.5,
+    clearcoat: 1,
+    clearcoatRoughness: 0.1,
+    envMapIntensity: 1.5
+  });
+
+  const frameMat = new THREE.MeshStandardMaterial({
+    color: 0x2a2a3a,
+    roughness: 0.4,
+    metalness: 0.6
+  });
+
+  const balconyMat = new THREE.MeshStandardMaterial({
+    color: 0x1a1a2e,
+    roughness: 0.6,
+    metalness: 0.3
+  });
+
+  for (let f = 0; f < floors; f++) {
+    const y = f * floorHeight;
+    const isTop = f === floors - 1;
+    const size = isTop ? baseSize * 0.85 : baseSize;
+
+    const floorGeo = new THREE.BoxGeometry(size, floorHeight * 0.9, size);
+    const floorMesh = new THREE.Mesh(floorGeo, glassMat);
+    floorMesh.position.y = y + floorHeight * 0.45;
+    floorMesh.castShadow = true;
+    floorMesh.receiveShadow = true;
+    group.add(floorMesh);
+
+    const frameGeo = new THREE.BoxGeometry(size + 0.15, floorHeight, size + 0.15);
+    const frameMesh = new THREE.Mesh(frameGeo, frameMat);
+    frameMesh.position.y = y + floorHeight * 0.5;
+    group.add(frameMesh);
+
+    if (f % 2 === 0) {
+      const balcGeo = new THREE.BoxGeometry(size + 1.5, 0.3, 1.5);
+      [1, -1].forEach(side => {
+        const balc = new THREE.Mesh(balcGeo, balconyMat);
+        balc.position.set(0, y + floorHeight * 0.9, side * (size / 2 + 0.75));
+        balc.castShadow = true;
+        group.add(balc);
+      });
+    }
+  }
+
+  const crownGeo = new THREE.CylinderGeometry(baseSize * 0.4, baseSize * 0.5, 8, 8);
+  const crownMat = new THREE.MeshStandardMaterial({ color: 0xc5a55a, roughness: 0.3, metalness: 0.8, emissive: 0xc5a55a, emissiveIntensity: 0.3 });
+  const crown = new THREE.Mesh(crownGeo, crownMat);
+  crown.position.y = floors * floorHeight + 4;
+  crown.castShadow = true;
+  group.add(crown);
+
+  const lightGeo = new THREE.SphereGeometry(1.5, 16, 16);
+  const lightMat = new THREE.MeshBasicMaterial({ color: 0xfff8e7 });
+  const beacon = new THREE.Mesh(lightGeo, lightMat);
+  beacon.position.y = floors * floorHeight + 12;
+  group.add(beacon);
+
+  group.userData = { index, beacon, crown, floors, floorHeight };
+  return group;
+}
+
+function createEnvironment() {
+  const geo = new THREE.SphereGeometry(500, 32, 32);
+  const mat = new THREE.MeshBasicMaterial({ color: 0x0a0a0f, side: THREE.BackSide });
+  const sky = new THREE.Mesh(geo, mat);
+  scene.add(sky);
+
+  const starGeo = new THREE.BufferGeometry();
+  const starCount = 3000;
+  const positions = new Float32Array(starCount * 3);
+  const sizes = new Float32Array(starCount);
+  for (let i = 0; i < starCount; i++) {
+    const radius = 400 + Math.random() * 200;
+    const theta = Math.random() * Math.PI * 2;
+    const phi = Math.acos(2 * Math.random() - 1);
+    positions[i * 3] = radius * Math.sin(phi) * Math.cos(theta);
+    positions[i * 3 + 1] = radius * Math.sin(phi) * Math.sin(theta) + 100;
+    positions[i * 3 + 2] = radius * Math.cos(phi);
+    sizes[i] = Math.random() * 1.5 + 0.5;
+  }
+  starGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+  starGeo.setAttribute('size', new THREE.BufferAttribute(sizes, 1));
+  const starMat = new THREE.PointsMaterial({ color: 0xffffff, size: 1, transparent: true, opacity: 0.6, sizeAttenuation: true });
+  const stars = new THREE.Points(starGeo, starMat);
+  scene.add(stars);
+  scene.userData.stars = stars;
+}
+
+function createParticles() {
+  const count = 800;
+  const geo = new THREE.BufferGeometry();
+  const pos = new Float32Array(count * 3);
+  const vel = new Float32Array(count * 3);
+  for (let i = 0; i < count; i++) {
+    pos[i * 3] = (Math.random() - 0.5) * 400;
+    pos[i * 3 + 1] = Math.random() * 100;
+    pos[i * 3 + 2] = (Math.random() - 0.5) * 400;
+    vel[i * 3] = (Math.random() - 0.5) * 0.02;
+    vel[i * 3 + 1] = Math.random() * 0.05 + 0.01;
+    vel[i * 3 + 2] = (Math.random() - 0.5) * 0.02;
+  }
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  geo.setAttribute('velocity', new THREE.BufferAttribute(vel, 3));
+  const mat = new THREE.PointsMaterial({ color: 0xc5a55a, size: 0.4, transparent: true, opacity: 0.6, sizeAttenuation: true });
+  const particles = new THREE.Points(geo, mat);
+  scene.add(particles);
+  scene.userData.particles = particles;
+}
+
+function onMouseMove(e) {
+  mouseX = (e.clientX / window.innerWidth) * 2 - 1;
+  mouseY = -(e.clientY / window.innerHeight) * 2 + 1;
+}
+
+function onWheel(e) {
+  targetY += e.deltaY * 0.0005;
+  targetY = THREE.MathUtils.clamp(targetY, -0.5, 1.5);
+}
+
+function onResize() {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+}
+
+function animate() {
+  requestAnimationFrame(animate);
+  const delta = clock.getDelta();
+  const elapsed = clock.getElapsedTime();
+
+  targetX += (mouseX * 0.3 - targetX) * 0.02;
+  targetY += (mouseY * 0.2 - targetY) * 0.02;
+
+  camera.position.x += (Math.sin(targetX) * 180 - camera.position.x) * 0.02;
+  camera.position.z += (Math.cos(targetX) * 180 - camera.position.z) * 0.02;
+  camera.position.y += (80 + targetY * 60 - camera.position.y) * 0.02;
+  camera.lookAt(0, 40, 0);
+
+  if (towerGroup) {
+    towerGroup.rotation.y += 0.0001;
+    towerGroup.children.forEach(child => {
+      if (child.userData?.beacon) {
+        child.userData.beacon.material.opacity = 0.5 + Math.sin(elapsed * 2 + child.userData.index) * 0.5;
+        child.userData.beacon.scale.setScalar(1 + Math.sin(elapsed * 3 + child.userData.index) * 0.1);
+      }
+      if (child.userData?.crown) {
+        child.userData.crown.material.emissiveIntensity = 0.3 + Math.sin(elapsed * 1.5 + child.userData.index) * 0.2;
+      }
+    });
+  }
+
+  if (scene.userData.stars) {
+    scene.userData.stars.rotation.y += 0.00002;
+  }
+
+  if (scene.userData.particles) {
+    const positions = scene.userData.particles.geometry.attributes.position.array;
+    const velocities = scene.userData.particles.geometry.attributes.velocity.array;
+    for (let i = 0; i < positions.length; i += 3) {
+      positions[i] += velocities[i];
+      positions[i + 1] += velocities[i + 1];
+      positions[i + 2] += velocities[i + 2];
+      if (positions[i + 1] > 120) {
+        positions[i + 1] = 0;
+        positions[i] = (Math.random() - 0.5) * 400;
+        positions[i + 2] = (Math.random() - 0.5) * 400;
+      }
+    }
+    scene.userData.particles.geometry.attributes.position.needsUpdate = true;
+  }
+
+  controls.update();
+  renderer.render(scene, camera);
+}
+
+init();
+</script>
+</body>
+</html>

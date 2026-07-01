@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Approach C — GSAP ScrollTrigger Narrative</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'DM Sans',system-ui,sans-serif;background:#0a0a0f;color:#fff;overflow-x:hidden}
+
+/* ── Pinned Hero ── */
+.pinned-hero{position:relative;height:100vh;overflow:hidden}
+.pinned-inner{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:2rem}
+
+/* ── Background Layers ── */
+.bg-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(197,165,90,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(197,165,90,.03) 1px,transparent 1px);background-size:60px 60px;opacity:0}
+.bg-glow{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 80%,rgba(197,165,90,.08) 0%,transparent 60%);opacity:0}
+.bg-stars{position:absolute;inset:0;overflow:hidden;opacity:0}
+.bg-stars span{position:absolute;width:2px;height:2px;background:#fff;border-radius:50%}
+
+/* ── Content Elements ── */
+.hero-tag{display:inline-flex;align-items:center;gap:.5rem;padding:.5rem 1.5rem;background:rgba(197,165,90,.15);border:1px solid rgba(197,165,90,.3);border-radius:100px;font-size:.85rem;letter-spacing:.1em;text-transform:uppercase;margin-bottom:1.5rem;opacity:0;transform:translateY(30px)}
+.hero-tag::before{content:'';width:8px;height:8px;background:#c5a55a;border-radius:50%}
+h1{font-family:'Cormorant Garamond',serif;font-size:clamp(2.5rem,7vw,5.5rem);font-weight:600;line-height:1.05;margin-bottom:1rem;opacity:0;transform:translateY(30px)}
+.gold{color:#c5a55a}
+.hero-sub{font-size:clamp(1rem,2vw,1.4rem);opacity:0;max-width:600px;margin-bottom:2rem;transform:translateY(30px)}
+.stats{display:flex;gap:3rem;margin:2rem 0;flex-wrap:wrap;justify-content:center;opacity:0;transform:translateY(30px)}
+.stat{text-align:center}
+.stat-num{font-family:'Cormorant Garamond',serif;font-size:clamp(1.8rem,3.5vw,3rem);font-weight:700;color:#c5a55a;line-height:1}
+.stat-label{font-size:.8rem;text-transform:uppercase;letter-spacing:.15em;opacity:.6}
+.cta-group{display:flex;gap:1rem;flex-wrap:wrap;justify-content:center;opacity:0;transform:translateY(30px)}
+.btn{padding:1rem 2.5rem;border-radius:100px;font-weight:600;font-size:.95rem;letter-spacing:.05em;cursor:pointer;transition:.3s;text-decoration:none;display:inline-block}
+.btn-primary{background:#c5a55a;color:#0a0a0f;border:none}
+.btn-primary:hover{background:#e8c97a;transform:translateY(-2px);box-shadow:0 10px 30px rgba(197,165,90,.4)}
+.btn-outline{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.3)}
+.btn-outline:hover{border-color:#c5a55a;color:#c5a55a}
+.rera-badge{margin-top:1.5rem;padding:.75rem 1.5rem;background:rgba(197,165,90,.1);border:1px solid rgba(197,165,90,.3);border-radius:100px;font-size:.8rem;display:inline-flex;align-items:center;gap:.5rem;opacity:0;transform:translateY(30px)}
+
+/* ── Tower Build Animation Area ── */
+.tower-build-area{position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:400px;height:400px;pointer-events:none;opacity:0}
+.tower-silhouette{position:absolute;bottom:0;left:50%}
+.ts-1{transform:translateX(-60px)}
+.ts-2{transform:translateX(60px)}
+.ts-3{transform:translateX(-100px)}
+.floor-block{position:absolute;bottom:0;left:50%;transform:translateX(-50%);background:linear-gradient(135deg,rgba(197,165,90,.12),rgba(26,42,58,.7));border:1px solid rgba(197,165,90,.15);border-radius:2px;transform-origin:bottom center}
+
+/* ── Progress Indicator ── */
+.progress-bar{position:fixed;top:0;left:0;width:0;height:2px;background:linear-gradient(90deg,#c5a55a,#e8c97a);z-index:200}
+.scroll-hint{position:absolute;bottom:2rem;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:.5rem;opacity:0;font-size:.75rem;letter-spacing:.15em;text-transform:uppercase;color:rgba(255,255,255,.4)}
+.scroll-hint-arrow{width:20px;height:30px;border:2px solid rgba(255,255,255,.3);border-radius:10px;position:relative}
+.scroll-hint-arrow::after{content:'';position:absolute;top:5px;left:50%;transform:translateX(-50%);width:3px;height:8px;background:#c5a55a;border-radius:2px;animation:scrollBounce 2s infinite}
+@keyframes scrollBounce{0%,100%{transform:translateX(-50%) translateY(0)}50%{transform:translateX(-50%) translateY(5px)}}
+
+/* ── Narrative Sections ── */
+.narrative{position:relative;z-index:50}
+.nav-section{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6rem 2rem;text-align:center;border-top:1px solid rgba(197,165,90,.08)}
+.nav-section h2{font-family:'Cormorant Garamond',serif;font-size:clamp(2rem,4vw,3rem);margin-bottom:1rem}
+.nav-section .gold{color:#c5a55a}
+.nav-section p{max-width:600px;opacity:.7;font-size:1.1rem;line-height:1.7}
+.nav-icon{width:80px;height:80px;border-radius:50%;display:flex;align-items:center;justify-content:center;margin-bottom:1.5rem;background:rgba(197,165,90,.1);border:1px solid rgba(197,165,90,.3);font-size:2rem}
+.amenities-mini-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:.75rem;max-width:500px;width:100%;margin-top:2rem}
+.amenity-mini{padding:.5rem;background:rgba(255,255,255,.04);border-radius:8px;font-size:.75rem;opacity:.7;border:1px solid rgba(197,165,90,.1)}
+.info-panel{position:fixed;bottom:1.5rem;left:50%;transform:translateX(-50%);background:rgba(10,10,15,.9);border:1px solid rgba(197,165,90,.2);border-radius:12px;padding:1rem 2rem;z-index:100;text-align:center;font-size:.8rem;backdrop-filter:blur(10px)}
+.info-panel span{opacity:.6}
+@media(max-width:768px){
+  .stats{gap:1.5rem}.info-panel{padding:.75rem 1rem;font-size:.7rem}
+  .amenities-mini-grid{grid-template-columns:repeat(2,1fr)}
+  .tower-build-area{transform:translateX(-50%) scale(.6);bottom:-50px}
+}
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600;700&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+</head>
+<body>
+<div class="progress-bar" id="progressBar"></div>
+
+<div class="pinned-hero" id="hero">
+
+  <!-- Background layers -->
+  <div class="bg-grid" id="bgGrid"></div>
+  <div class="bg-glow" id="bgGlow"></div>
+  <div class="bg-stars" id="bgStars"></div>
+
+  <!-- Tower build area (built by JS) -->
+  <div class="tower-build-area" id="towerBuildArea"></div>
+
+  <!-- Content -->
+  <div class="pinned-inner">
+    <div class="hero-tag" id="elTag"><span></span>Unique Que 154 — Punawale, Pune</div>
+    <h1 id="elTitle">Where Life <span class="gold">Elevates</span></h1>
+    <p class="hero-sub" id="elSub">2, 2.5 & 3 BHK Premium Homes — 6 Towers · 24 Floors · 6 Acres · 50+ Amenities</p>
+    <div class="stats" id="elStats">
+      <div class="stat"><div class="stat-num">6</div><div class="stat-label">Towers</div></div>
+      <div class="stat"><div class="stat-num">24</div><div class="stat-label">Floors</div></div>
+      <div class="stat"><div class="stat-num">6</div><div class="stat-label">Acres</div></div>
+      <div class="stat"><div class="stat-num">50+</div><div class="stat-label">Amenities</div></div>
+    </div>
+    <div class="cta-group" id="elCta">
+      <button class="btn btn-primary">Enquire Now</button>
+      <a href="tel:+918888095947" class="btn btn-outline">Call: 8888 09 5947</a>
+    </div>
+    <div class="rera-badge" id="elRera">MahaRERA: <strong>PR1261012600298</strong></div>
+  </div>
+
+  <!-- Scroll hint -->
+  <div class="scroll-hint" id="scrollHint">
+    <div class="scroll-hint-arrow"></div>
+    <span>Scroll to build</span>
+  </div>
+</div>
+
+<!-- Narrative sections -->
+<div class="narrative" id="narrative">
+  <div class="nav-section" id="secAmenities">
+    <div class="nav-icon">🏊</div>
+    <h2>50+ <span class="gold">Premium Amenities</span></h2>
+    <p>Olympic-size pool, clubhouse, mini theatre, co-working, gym, squash, amphitheatre, badminton, yoga, pet park — a lifestyle resort at your doorstep.</p>
+    <div class="amenities-mini-grid">
+      <div class="amenity-mini">Pool</div>
+      <div class="amenity-mini">Gym</div>
+      <div class="amenity-mini">Clubhouse</div>
+      <div class="amenity-mini">Theatre</div>
+      <div class="amenity-mini">Co-Work</div>
+      <div class="amenity-mini">Squash</div>
+      <div class="amenity-mini">Yoga</div>
+      <div class="amenity-mini">Pet Park</div>
+      <div class="amenity-mini">Kids Play</div>
+      <div class="amenity-mini">Party Hall</div>
+      <div class="amenity-mini">Library</div>
+      <div class="amenity-mini">Box Cricket</div>
+    </div>
+  </div>
+
+  <div class="nav-section" style="background:rgba(197,165,90,.02)">
+    <div class="nav-icon">📍</div>
+    <h2>Prime <span class="gold">Punawale</span> Location</h2>
+    <p>6 km to Hinjawadi IT Park · 4 km to upcoming Metro · 3 km to Phoenix Mall. The fastest-appreciating micro-market in Pune's PCMC belt.</p>
+  </div>
+</div>
+
+<div class="info-panel">
+  <span>↕ Scroll to watch the GSAP narrative unfold — pinned hero, scrubbed tower build, floor-by-floor reveal</span>
+</div>
+
+<script>
+function generateStars(el, count) {
+  for (let i = 0; i < count; i++) {
+    const s = document.createElement('span');
+    s.style.cssText = `top:${Math.random()*100}%;left:${Math.random()*100}%;width:${Math.random()*2+1}px;height:${Math.random()*2+1}px;opacity:${Math.random()*0.5+0.3};animation:t${i} ${2+Math.random()*3}s infinite`;
+    el.appendChild(s);
+  }
+  const style = document.createElement('style');
+  let keyframes = '';
+  for (let i = 0; i < count; i++) {
+    keyframes += `@keyframes t${i}{0%,100%{opacity:${Math.random()*0.5+0.3}}50%{opacity:${Math.random()*0.3}}} `;
+  }
+  style.textContent = keyframes;
+  document.head.appendChild(style);
+}
+generateStars(document.getElementById('bgStars'), 30);
+
+// Build tower blocks in the build area
+const towerArea = document.getElementById('towerBuildArea');
+const floors = 24;
+const floorH = 8;
+const towers = 6;
+const towerPositions = [[-60,0],[60,0],[-100,-20],[100,-20],[0,-40],[0,40]];
+const floorDivs = [];
+
+towerPositions.forEach((pos, tIdx) => {
+  const scale = tIdx >= 4 ? 0.7 : tIdx >= 2 ? 0.85 : 1;
+  for (let f = 0; f < floors; f++) {
+    const block = document.createElement('div');
+    block.className = 'floor-block';
+    const w = (tIdx >= 4 ? 24 : tIdx >= 2 ? 30 : 34) * scale;
+    const h = floorH * scale;
+    block.style.cssText = `width:${w}px;height:${h}px;bottom:-500px;left:${pos[0]}px;margin-left:-${w/2}px;`;
+    block.dataset.finalY = f * floorH * scale;
+    block.dataset.tower = tIdx;
+    towerArea.appendChild(block);
+    floorDivs.push(block);
+  }
+  // Crown
+  const crown = document.createElement('div');
+  const cw = 18 * scale;
+  crown.className = 'floor-block';
+  crown.style.cssText = `width:${cw}px;height:8px;bottom:-500px;left:${pos[0]}px;margin-left:-${cw/2}px;background:linear-gradient(180deg,#c5a55a,#8a753a);border:1px solid rgba(197,165,90,.5);border-radius:2px 2px 0 0;`;
+  crown.dataset.finalY = floors * floorH * scale;
+  crown.dataset.isCrown = 'true';
+  towerArea.appendChild(crown);
+});
+
+// Load GSAP
+const gsapCDN = document.createElement('script');
+gsapCDN.src = 'https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js';
+gsapCDN.onload = loadScrollTrigger;
+document.head.appendChild(gsapCDN);
+
+function loadScrollTrigger() {
+  const st = document.createElement('script');
+  st.src = 'https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js';
+  st.onload = initAnimations;
+  document.head.appendChild(st);
+}
+
+function initAnimations() {
+  gsap.registerPlugin(ScrollTrigger);
+
+  // Pin hero
+  ScrollTrigger.create({
+    trigger: '#hero',
+    start: 'top top',
+    end: '+=150%',
+    pin: true,
+    pinSpacing: false
+  });
+
+  // Background grid fade in
+  gsap.to('#bgGrid', {
+    opacity: 1,
+    scrollTrigger: { trigger: '#hero', start: 'top top', end: '+=40%', scrub: 0.5 }
+  });
+
+  // Glow fade
+  gsap.to('#bgGlow', {
+    opacity: 1,
+    scrollTrigger: { trigger: '#hero', start: 'top top', end: '+=40%', scrub: 0.5 }
+  });
+
+  // Stars fade
+  gsap.to('#bgStars', {
+    opacity: 0.8,
+    scrollTrigger: { trigger: '#hero', start: 'top top', end: '+=40%', scrub: 0.5 }
+  });
+
+  // Content elements stagger in
+  gsap.to('#elTag', { opacity: 1, y: 0, duration: 0.5,
+    scrollTrigger: { trigger: '#hero', start: 'top top', end: '+=15%', scrub: 0.3 }
+  });
+  gsap.to('#elTitle', { opacity: 1, y: 0, duration: 0.5,
+    scrollTrigger: { trigger: '#hero', start: 'top top', end: '+=20%', scrub: 0.4 }
+  });
+  gsap.to('#elSub', { opacity: 1, y: 0, duration: 0.5,
+    scrollTrigger: { trigger: '#hero', start: 'top top', end: '+=25%', scrub: 0.4 }
+  });
+  gsap.to('#elStats', { opacity: 1, y: 0, duration: 0.5,
+    scrollTrigger: { trigger: '#hero', start: 'top top', end: '+=30%', scrub: 0.5 }
+  });
+  gsap.to('#elCta', { opacity: 1, y: 0, duration: 0.5,
+    scrollTrigger: { trigger: '#hero', start: 'top top', end: '+=35%', scrub: 0.5 }
+  });
+  gsap.to('#elRera', { opacity: 1, y: 0, duration: 0.5,
+    scrollTrigger: { trigger: '#hero', start: 'top top', end: '+=40%', scrub: 0.5 }
+  });
+  gsap.to('#scrollHint', { opacity: 0, duration: 0.3,
+    scrollTrigger: { trigger: '#hero', start: 'top top', end: '+=20%', scrub: 0.3 }
+  });
+
+  // Tower build area fade in
+  gsap.to('#towerBuildArea', { opacity: 1, duration: 0.5,
+    scrollTrigger: { trigger: '#hero', start: 'top top', end: '+=20%', scrub: 0.3 }
+  });
+
+  // Floor-by-floor build using a timeline
+  const floorTimeline = gsap.timeline({
+    scrollTrigger: {
+      trigger: '#hero',
+      start: 'top top',
+      end: '+=100%',
+      scrub: 1
+    }
+  });
+
+  const sortedBlocks = [...floorDivs].sort((a, b) => +a.dataset.finalY - +b.dataset.finalY);
+
+  sortedBlocks.forEach((block, i) => {
+    const start = i / sortedBlocks.length;
+    const end = (i + 1) / sortedBlocks.length;
+
+    gsap.set(block, { bottom: -500 });
+    floorTimeline.to(block, {
+      bottom: +block.dataset.finalY,
+      ease: 'none',
+      duration: end - start
+    }, start);
+  });
+
+  // Tower area scales and moves up slightly
+  gsap.to('#towerBuildArea', {
+    y: -40, scale: 0.95,
+    scrollTrigger: { trigger: '#hero', start: 'top top', end: '+=100%', scrub: 1 }
+  });
+
+  // Hero content fades out at the end of the pin
+  gsap.to('.pinned-inner', {
+    opacity: 0.3, y: -60, scale: 0.95,
+    scrollTrigger: { trigger: '#hero', start: 'top top', end: '+=130%', scrub: 1 }
+  });
+
+  // Narrative sections reveal
+  gsap.utils.toArray('.nav-section').forEach((el, i) => {
+    gsap.from(el, {
+      opacity: 0, y: 80, duration: 1.5,
+      scrollTrigger: { trigger: el, start: 'top 85%', end: 'top 30%', scrub: 1 }
+    });
+  });
+
+  // Progress bar
+  ScrollTrigger.create({
+    trigger: document.body,
+    start: 'top top',
+    end: 'bottom bottom',
+    onUpdate: ({ progress }) => {
+      document.getElementById('progressBar').style.width = `${progress * 100}%`;
+    }
+  });
+
+  ScrollTrigger.refresh();
+}
+</script>
+</body>
+</html>
